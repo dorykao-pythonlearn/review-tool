@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>諮詢體驗5星好評生產器</title>
+    <style>
+        :root { --primary-color: #2c3e50; --bg-color: #f7f9fb; --card-bg: #ffffff; --accent: #d35400; }
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background-color: var(--bg-color); padding: 20px; display: flex; justify-content: center; }
+        .container { max-width: 600px; width: 100%; background: var(--card-bg); padding: 35px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.05); }
+        h1 { font-size: 1.5rem; text-align: center; color: var(--primary-color); margin-bottom: 5px; }
+        .sub-header { text-align: center; color: #7f8c8d; font-size: 0.9rem; margin-bottom: 25px; }
+        .instructions { font-size: 13px; background: #fff9f0; color: #8a6d3b; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 5px solid var(--accent); line-height: 1.6; }
+        .section-header { display: flex; justify-content: space-between; margin-top: 20px; margin-bottom: 10px; font-weight: bold; color: var(--primary-color); border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .tag-container { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag { padding: 7px 14px; border: 1px solid #ddd; border-radius: 5px; font-size: 13px; cursor: pointer; background: #fff; transition: all 0.2s ease; }
+        .tag.selected { background-color: var(--primary-color); color: white; border-color: var(--primary-color); }
+        input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 10px; box-sizing: border-box; font-size: 16px; outline: none; }
+        #result-box { margin-top: 35px; padding: 25px; background: #f0f7ff; border: 1px dashed #3498db; border-radius: 8px; }
+        .result-text { font-size: 15px; line-height: 1.8; color: #333; min-height: 50px; }
+        .copy-btn { width: 100%; padding: 15px; background: var(--primary-color); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 20px; }
+        .count { font-size: 12px; color: #999; }
+        footer { margin-top: 25px; text-align: center; font-size: 11px; color: #bdc3c7; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>諮詢體驗5星好評生產器</h1>
+    <div class="sub-header">WISH VISION 濰視眼科</div>
+    <div class="instructions"><b>💡 操作小撇步：</b><br>1. 輸入諮詢師姓名。<br>2. 每個面向點選 <b>1~3 個</b> 選項。<br>3. 系統將隨機排列故事結構，確保每份分享都獨一無二！</div>
+    <input type="text" id="cName" placeholder="請輸入諮詢師姓名..." oninput="update()">
+    <div class="section-header">環境感受 <span class="count" id="count-env">0/3</span></div>
+    <div class="tag-container" id="env-tags"></div>
+    <div class="section-header">檢查流程 <span class="count" id="count-proc">0/3</span></div>
+    <div class="tag-container" id="proc-tags"></div>
+    <div class="section-header">諮詢說明 <span class="count" id="count-desc">0/3</span></div>
+    <div class="tag-container" id="desc-tags"></div>
+    <div id="result-box">
+        <div class="result-text" id="out">等待您的精彩分享...</div>
+        <button class="copy-btn" onclick="copy()">一鍵複製五星好評</button>
+    </div>
+    <footer>WISH VISION 專屬生產助手</footer>
+</div>
+<script>
+    const options = {
+        env: ["環境很乾淨舒服", "空間寬敞不擁擠", "像咖啡廳一樣放鬆", "空間很大沒有壓迫感", "裝潢很有質感", "採光很好很明亮", "等候區坐起來很舒服", "有獨立的諮詢空間", "很有現代感", "氣氛很安靜不吵雜"],
+        proc: ["檢查做得很仔細", "設備看起來很先進", "過程非常有耐心", "流程順暢不用久等", "每個細節都反覆確認", "檢查項目非常全面", "過程讓人很安心", "不會感覺很匆忙", "感受到專業的堅持", "真的做得很徹底"],
+        desc: ["講得很清楚易懂", "不會強迫推銷", "很有耐心地回答問題", "優缺點分析得很老實", "完全沒有壓力", "會針對需求給建議", "讓人感覺專業信賴", "數據解釋得很白話", "真心幫顧客考慮", "聊完後放心很多"]
+    };
+    let sel = { env: [], proc: [], desc: [] };
+    function createTags(type) {
+        const box = document.getElementById(type + '-tags');
+        options[type].forEach(t => {
+            const div = document.createElement('div');
+            div.className = 'tag';
+            div.innerText = t;
+            div.onclick = () => {
+                const i = sel[type].indexOf(t);
+                if (i > -1) { sel[type].splice(i, 1); div.classList.remove('selected'); }
+                else if (sel[type].length < 3) { sel[type].push(t); div.classList.add('selected'); }
+                else { alert('每個類別最多選 3 個喔！'); }
+                document.getElementById('count-' + type).innerText = `${sel[type].length}/3`;
+                update();
+            };
+            box.appendChild(div);
+        });
+    }
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+    function update() {
+        const name = document.getElementById('cName').value || "____";
+        if (!sel.env.length && !sel.proc.length && !sel.desc.length) { document.getElementById('out').innerText = "等待您的精彩分享..."; return; }
+        let fragments = [];
+        if (sel.env.length) fragments.push(`這裡${sel.env.join('、')}`);
+        if (sel.proc.length) fragments.push(`檢查時${sel.proc.join('、')}`);
+        if (sel.desc.length) fragments.push(`說明時${sel.desc.join('、')}`);
+        const shuffled = shuffle([...fragments]);
+        let final = `今天去濰視找諮詢師 ${name} 做術前檢查。${shuffled.join('，')}。整體感覺非常專業，推薦給正在考慮的朋友！`;
+        document.getElementById('out').innerText = final;
+    }
+    function copy() {
+        const t = document.getElementById('out').innerText;
+        if (t.includes('等待')) return;
+        navigator.clipboard.writeText(t).then(() => alert('內容已複製！'));
+    }
+    ['env', 'proc', 'desc'].forEach(createTags);
+</script>
+</body>
+</html>
