@@ -27,7 +27,7 @@
 <div class="container">
     <h1>諮詢體驗5星好評生產器</h1>
     <div class="sub-header">WISH VISION 濰視眼科</div>
-    <div class="instructions"><b>💡 操作小撇步：</b><br>1. 輸入諮詢師姓名。<br>2. 每個面向點選 <b>1~3 個</b> 選項。<br>3. 系統將隨機排列故事結構，確保每份分享都獨一無二！</div>
+    <div class="instructions"><b>💡 進階功能已啟動：</b><br>1. 輸入諮詢師姓名並點選選項。<br>2. <b>結構與結尾皆為隨機生成</b>，確保每篇分享都像真人手寫！</div>
     <input type="text" id="cName" placeholder="請輸入諮詢師姓名..." oninput="update()">
     <div class="section-header">環境感受 <span class="count" id="count-env">0/3</span></div>
     <div class="tag-container" id="env-tags"></div>
@@ -47,7 +47,22 @@
         proc: ["檢查做得很仔細", "設備看起來很先進", "過程非常有耐心", "流程順暢不用久等", "每個細節都反覆確認", "檢查項目非常全面", "過程讓人很安心", "不會感覺很匆忙", "感受到專業的堅持", "真的做得很徹底"],
         desc: ["講得很清楚易懂", "不會強迫推銷", "很有耐心地回答問題", "優缺點分析得很老實", "完全沒有壓力", "會針對需求給建議", "讓人感覺專業信賴", "數據解釋得很白話", "真心幫顧客考慮", "聊完後放心很多"]
     };
+
+    const endings = [
+        "真心推薦給想做眼睛雷射的人，交給他們很放心。",
+        "這次諮詢感受超好，有需要的朋友可以來這間看看。",
+        "不強迫推銷這點真的很讚，分享給還在猶豫的人。",
+        "這裡的檢查數據非常仔細，細節控一定會滿意。",
+        "本來很緊張，聊完真的輕鬆很多，推薦大家！",
+        "專業度沒話說，五星好評推薦！",
+        "如果你也在觀望雷射，很建議先來這裡做個檢查。",
+        "沒想到諮詢可以這麼沒壓力，分享這次的好經驗。",
+        "終於找到一家講大白話、不亂推銷的診所了，推推！",
+        "整體體驗下來給滿分，之後有朋友要雷射一定推薦這裡。"
+    ];
+
     let sel = { env: [], proc: [], desc: [] };
+
     function createTags(type) {
         const box = document.getElementById(type + '-tags');
         options[type].forEach(t => {
@@ -65,6 +80,7 @@
             box.appendChild(div);
         });
     }
+
     function shuffle(array) {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -72,17 +88,24 @@
         }
         return array;
     }
+
     function update() {
         const name = document.getElementById('cName').value || "____";
         if (!sel.env.length && !sel.proc.length && !sel.desc.length) { document.getElementById('out').innerText = "等待您的精彩分享..."; return; }
+        
         let fragments = [];
         if (sel.env.length) fragments.push(`這裡${sel.env.join('、')}`);
         if (sel.proc.length) fragments.push(`檢查時${sel.proc.join('、')}`);
         if (sel.desc.length) fragments.push(`說明時${sel.desc.join('、')}`);
+        
         const shuffled = shuffle([...fragments]);
-        let final = `今天去濰視找諮詢師 ${name} 做術前檢查。${shuffled.join('，')}。整體感覺非常專業，推薦給正在考慮的朋友！`;
+        // 隨機選一個結尾
+        const randomEnding = endings[Math.floor(Math.random() * endings.length)];
+        
+        let final = `今天去濰視找諮詢師 ${name} 做術前檢查。${shuffled.join('，')}。${randomEnding}`;
         document.getElementById('out').innerText = final;
     }
+
     function copy() {
         const t = document.getElementById('out').innerText;
         if (t.includes('等待')) return;
